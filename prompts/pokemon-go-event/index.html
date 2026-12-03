@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Pokemon GO イベント管理 作成プロンプト</title>
+<style>
+:root {
+--bg: #f7f5f0;
+--surface: #ffffff;
+--surface-2: #efede6;
+--ink: #1d2129;
+--ink-soft: #4a4f5a;
+--line: #d9d5c9;
+--accent: #0e6e5c;
+--accent-ink: #ffffff;
+--accent-soft: #e2f0ec;
+--code-bg: #fbfaf7;
+--shadow: 0 1px 2px rgba(29, 33, 41,.06), 0 8px 24px rgba(29, 33, 41,.06);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #14161a;
+--surface: #1e2126;
+--surface-2: #262a30;
+--ink: #eceef1;
+--ink-soft: #a9b0ba;
+--line: #343943;
+--accent: #3ec9a7;
+--accent-ink: #0c1f1a;
+--accent-soft: #1d2f2a;
+--code-bg: #191c20;
+--shadow: 0 1px 2px rgba(0, 0, 0,.4), 0 8px 24px rgba(0, 0, 0,.35);
+}
+}
+* { box-sizing: border-box;}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", system-ui, sans-serif;
+line-height: 1.75;
+font-size: 16px;
+}
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem;}
+a { color: var(--accent);}
+
+.wrap {
+max-width: 760px;
+margin: 0 auto;
+padding: 40px 20px 64px;
+}
+
+h1 {
+font-size: 1.75rem;
+line-height: 1.4;
+margin: 0 0 12px;
+letter-spacing:.01em;
+}
+.lead {
+color: var(--ink-soft);
+margin: 0 0 32px;
+font-size: 1.02rem;
+}
+.lead strong { color: var(--ink);}
+
+h2 {
+font-size: 1.15rem;
+margin: 40px 0 14px;
+padding-bottom: 6px;
+border-bottom: 2px solid var(--line);
+}
+
+/* Steps */
+.steps {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 12px;
+margin: 0 0 8px;
+padding: 0;
+list-style: none;
+counter-reset: step;
+}
+.steps li {
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 10px;
+padding: 16px 16px 14px;
+box-shadow: var(--shadow);
+}
+.steps.num {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+background: var(--accent);
+color: var(--accent-ink);
+font-weight: 700;
+font-size:.9rem;
+margin-bottom: 8px;
+}
+.steps h3 {
+margin: 0 0 4px;
+font-size:.98rem;
+line-height: 1.5;
+}
+.steps p {
+margin: 0;
+font-size:.86rem;
+color: var(--ink-soft);
+line-height: 1.6;
+}
+@media (max-width: 560px) {
+.steps { grid-template-columns: 1fr;}
+}
+
+/* Prompt block */
+.prompt-card {
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 12px;
+box-shadow: var(--shadow);
+overflow: hidden;
+}
+.prompt-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+padding: 12px 16px;
+background: var(--surface-2);
+border-bottom: 1px solid var(--line);
+}
+.prompt-head.label {
+font-weight: 700;
+font-size:.92rem;
+}
+.copy-btn {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+background: var(--accent);
+color: var(--accent-ink);
+border: none;
+border-radius: 8px;
+padding: 8px 16px;
+font-size:.92rem;
+font-weight: 700;
+font-family: inherit;
+cursor: pointer;
+min-height: 40px;
+}
+.copy-btn:active { transform: translateY(1px);}
+.copy-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px;}
+.copy-btn svg { width: 16px; height: 16px; flex: none;}
+.copy-status {
+margin: 0;
+padding: 10px 16px 2px;
+font-size: .85rem;
+color: var(--accent);
+font-weight: 700;
+display: none;
+}
+.copy-status.show { display: block;}
+pre.prompt {
+margin: 0;
+padding: 18px;
+background: var(--code-bg);
+font-family: inherit;
+font-size:.92rem;
+line-height: 1.8;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+word-break: break-word;
+max-height: none;
+}
+
+/* Source link */
+.source {
+margin-top: 40px;
+background: var(--accent-soft);
+border-radius: 12px;
+padding: 20px;
+}
+.source h2 {
+margin: 0 0 6px;
+border: none;
+padding: 0;
+font-size: 1.05rem;
+}
+.source p { margin: 0 0 10px; color: var(--ink-soft); font-size:.92rem;}
+.source a.repo {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+font-weight: 700;
+text-decoration: none;
+padding: 6px 0;
+min-height: 36px;
+overflow-wrap: anywhere;
+}
+.source a.repo:hover { text-decoration: underline;}
+.source a.repo svg { width: 18px; height: 18px; flex: none;}
+
+.version {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+margin-top: 10px;
+padding: 4px 10px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: var(--surface);
+color: var(--ink-soft);
+font-size: .82rem;
+font-weight: 600;
+letter-spacing: .02em;
+}
+.version strong { color: var(--ink); font-weight: 700; }
+
+footer {
+margin-top: 48px;
+color: var(--ink-soft);
+font-size:.82rem;
+text-align: center;
+}
+footer .version-line { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>「Pokemon GO イベント管理」作成プロンプト</h1>
+<p class="lead">
+Museで同じスペースを作るには、<strong>このプロンプトをそのままMuseに貼ってください</strong>。
+イベントの内容や機能は同じものが作られ、参加チェックやメモは使う人ごとに別々に管理されます。
+大型イベント用の専用スペースの仕様（テンプレート）もプロンプト内に含まれているので、専用スペースもこのプロンプトだけで作れます。
+<br><span class="version">バージョン <strong>12.0.81</strong></span>
+</p>
+
+<h2>使い方（3ステップ）</h2>
+<ol class="steps">
+<li>
+<span class="num">1</span>
+<h3>プロンプトをコピー</h3>
+<p>下の「プロンプトをコピー」ボタンを押して、全文をコピーします。</p>
+</li>
+<li>
+<span class="num">2</span>
+<h3>Museに貼る</h3>
+<p>自分のMuseを開いて、コピーしたプロンプトをそのまま貼って送信します。</p>
+</li>
+<li>
+<span class="num">3</span>
+<h3>スペースの完成</h3>
+<p>「Pokemon GO イベント管理」スペースが作られ、イベント情報が入り始めます。</p>
+</li>
+</ol>
+
+<h2>プロンプト全文</h2>
+<div class="prompt-card">
+<div class="prompt-head">
+<span class="label">作成プロンプト</span>
+<button class="copy-btn" id="copyBtn" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+<span id="copyBtnLabel">プロンプトをコピー</span>
+</button>
+</div>
+<p class="copy-status" id="copyStatus" role="status"></p>
+<pre class="prompt" id="promptText">Pokémon GOのイベント内容とスケジュールを管理するスペース「Pokemon GO イベント管理」を作成してください。
+
+【前提条件（大前提）】
+- Pokémon GOのゲーム規約に違反する使い方はしない。ゲームアカウントへのログイン、プレイの自動化、位置情報の偽装、ゲーム内データの不正取得は一切行わず、情報は公開ウェブページ（公式Webサイト・公式Xのみ）の閲覧だけで集める。非公式の攻略サイトは情報源に含めない
+- 個人のメールやスケジュール（Gmail、Googleカレンダーなど）にはアクセスしない。このスペースが扱うのはイベント情報と、利用者がスペース内に入力した参加チェック・メモ・GOパスのランクだけとする
+
+【基本機能・画面構成】
+- 月間カレンダーとイベント一覧で、Pokémon GOの公式イベント（シーズンイベント、レイド、メガレイド、コミュニティ・デイ、スポットライトアワー、レイドアワー、レイドデイ、マックスバトル、GOバトルリーグ、GOパスなど）を管理する
+- タブは「カレンダー／開催中／開催予定／GOパス／大型イベント／地域限定／告知／矛盾チェック／AI質問」の順に並べる。タブは一画面に収める（横スクロールさせず、全タブが画面幅の中に収まるように表示する）。タブメニューはスクロールしても上部に固定表示する。タブを切り替えたときは、バナーのあるページ最上部ではなく、固定タブメニューのすぐ下にあるそのタブの表示内容の先頭が見える位置までスクロールする（初回表示だけはバナーを含む最上部から始める）
+- タブメニューの直上に「新着情報」カードを置く。最新の更新で新規に取り込まれた行だけを更新時刻つきで表示し、重複の統合や訂正だけの行は新着に含めない。新着が無い更新では「今回の更新での新着はありません」と表示する
+- 各イベントに開始・終了日時、カテゴリ、内容説明、ボーナス、登場ポケモン、出典リンクを持たせる
+- 「トップ画面」とは、カレンダータブの上部（固定タブメニューの下、カレンダーの上）の領域を指す。重要な告知のバナー、開催予定の件数と7日以内に始まる次のイベントの「もうすぐ開始」カード、GOパスの期限に関する表示、未解決の矛盾の表示は、このトップ画面に置く
+- 期間イベントの開催期間の表示は全ページで「11/23 (月) 06:00 〜 11/29 (日) 21:00」の形式に統一する（月/日、括弧内に曜日、開始・終了時刻）
+- イベント情報は毎朝自動で最新情報に更新し、手動更新ボタンも付ける。更新は段ごとの独立実行に分割する（日本語コア取り込み → 告知 → 英語・地域 → 地域判定）。各段が新しい制限時間の予算を持ち、1段が失敗しても完了した段の結果は保持し、失敗した段と理由を結果メッセージに残す。毎日の更新開始時間は、初回のスペース構築時にユーザーに問い合わせて決める（デフォルトは06:45前後）。更新の実行時刻は更新開始時間を基準に決める：月曜の週次巡回は更新開始時間の30分前、毎日のコア取り込みは更新開始時間ちょうど、後続は更新開始時間の20分後／40分後／1時間後とする。更新時に自分の参加チェック・メモ・お気に入りは消えないようにする
+- 取り込み期間は、段ごとに二段階とする。各段について、初回の取り込みが成功するまでは開始日ベースで過去2週間分まで遡って取得し、初回の取り込みが失敗した場合は成功するまで繰り返す。初回の取り込みが成功した後の更新では、開始日ベースで過去5日分までを対象とする
+- 整理（古い行の削除）のカットオフは、開始日ベースで過去2週間に固定する（取り込み期間とは別に常に2週間）。参加チェック・メモ・お気に入り・GOパスのランクなど利用者の入力がある行は整理の対象外とし、期間を過ぎても残す
+- 定時実行についての再現条件：毎朝の自動更新、更新開始時間の1時間30分後に行う矛盾チェックの単独自動実行、毎朝のチェックでのチャットへのリマインダー届け、朝のブリーフィングは、受け取った側のMuse環境で定時実行（スケジュール実行）が使える場合に設定する。使えない環境では、その旨を利用者に伝え、自動実行の代わりに手動更新ボタンと画面内表示（トップ画面・ウィジェット）で代替し、自動で届く前提の案内はしない
+- 重複対策：重複判定のグループ分けは開始日だけで行い、終了日は両方の行にある場合だけ一致を要求する。タイトル表記ゆれ（「：」と「（）」など）を吸収した照合に加え、ブランド名（Duolingoなど）が一致し開始日が同じなら、タイトルや終了日が食い違っても同一イベントとして統合する。重複を自動マージし、参加チェック・メモ・お気に入りが付いている方を残す
+
+【カレンダー表示】
+- カレンダーはGoogleカレンダー風の月表示にする。各週が「日付の行＋その週の期間イベントのバー群」のブロック構成で、複数日にわたる期間イベントはカテゴリ色の角丸の太いバーにイベント名を白い太字で表示し（入り切らない名前は「…」で省略）、開始日から終了日まで連続表示する。週をまたぐ場合は週ごとに区切れて続き、重ならないよう段に積み重ね、本数制限なく全件表示する。週の前後に隣の月の日付も薄く表示する
+- 1日だけのイベントも、カテゴリ色のピル型の小さなバーでその日の位置にイベント名を白文字で表示し、開始時刻が決まっているものは「18:00 スポットライトアワー」のように時刻も付ける
+- 日付は日曜が赤・土曜が青、今日は青い丸に白文字＋セルの青枠で強調する
+- 前月／次月／今日ボタンで月を切り替えたときは、その月の最初の週を表示する
+- バーやピルは、ホバー（PC）／長押し（スマホ）でタイトル全文と時刻の拡大ポップアップが表示され、通常のタップ／クリックで概要（詳細）が開く。長押ししたときは詳細を開かない。拡大ポップアップに表示するスケジュールは月日と時間の組み合わせのみとし（例：「11月30日 10:00 〜 12月7日 20:00」、1日イベントは「11月30日 18:00〜19:00」）、年や曜日は表示しない
+- 参加チェックのアイコンは押しやすい大きさにし、長押しでその日の参加イベントの拡大ポップアップ、タップで詳細を表示する。その日に参加イベントが複数ある場合、通常タップではそれらすべてを簡略形式で表示する
+- GOパスの終了日には、セルの日付に被らない位置に小さなティール色のチップ（旗＋「終」）を表示する。見た目と位置はそのままにタップ／ヒットエリアだけを広くして押しやすくし、これも長押しで拡大表示、タップでGOパスの概要が開く。リワード受け取り期限があるパスでは、終了バッジと拡大表示にリワード受け取り期限も加え、期限の日にもチップを表示する。拡大表示のスケジュールも月日と時間の組み合わせのみで表示し、年や曜日は表示しない
+- カレンダーの参加チェックやその他の拡大ポップアップでも、スケジュールはすべて月日と時間の組み合わせのみで表示する（年や曜日は表示しない）
+- カレンダーをスクロールしても今見ている年/月と曜日が分かるよう、年月ラベルと曜日行を上部に固定表示する
+- 凡例（バー＝期間イベント／丸いバー＝1日イベント／旗＋終＝GOパス終了日）を付ける
+- 日付を選ぶと、その日のイベントを終了日が近い順に表示する。カレンダータブのイベント一覧には開催中のイベントに加えて7日以内に始まるイベントも開始日が近い順に表示する（7日より先の分は開催予定タブで扱う）
+
+【開催中タブ・詳細】
+- 「開催中」タブは開催中のイベントだけを終了日が近い順にソートして表示する。イベント見出しは、1日イベントの当日は「本日開催」、終了時刻を過ぎたら「終了」、開催中は終了日と残り日数を表示し、今日が終了日の場合は終了時刻も併記する（例：「11月28日（土）終了 今日まで 17:00終了」）。終了時刻を過ぎた当日のイベントは折りたたみの「終了したイベント」セクションへ移し、参加済みの終了イベントは「参加済み」として件数付き見出しでグループ表示する
+- 「開催中」タブと「開催予定」タブには「参加予定のみ」フィルタートグルを置く（終了したイベントの履歴はフィルタ対象に含めない）。独立した「参加予定」タブは作らず、参加ステータス・メモ・お気に入りはデータとして保持する
+- 検索とカテゴリ絞り込みも付ける。各イベントに詳細画面を持たせ、参加ステータス（参加予定／検討中／見送り／参加済み）、メモ、お気に入りを保存できる。自分でイベントを追加・編集・削除できる機能も付ける
+
+【開催予定タブ】
+- まだ始まっていないイベントだけを、開始日が近い順に開始日ごとのグループで表示する。見出しに「あとN日／明日」を付け、先頭に明日開始・3日以内・7日以内の件数サマリーを置く
+- トップ画面に開催予定の件数と、7日以内に始まる次のイベントの「もうすぐ開始」カードを表示する
+
+【大型イベントタブ】
+- GO Fest、GO Tour、Wild Area、Safariイベントなど、リアルワールドおよびグローバルの大型イベントを名前・内容から自動で集めた「大型イベント」タブを作る
+- 抽出キーワードは3層で判定する。A層（タイトルにあれば確定で抽出）：ブランド名「GOフェスト／GO Fest」「GOツアー／GO Tour」「ワイルドエリア／GOワイルドエリア／Wild Area」「シティサファリ／City Safari」「サファリゾーン／Safari Zone」。ブランド名があれば「：グローバル」「– グローバル」の全世界版も大型に含める。B層（ブランド名と組み合わさった場合のみ候補にする目印語）：「リアルイベント」「ロケーション背景」（現地で捕まえたポケモンだけに付くため実地開催の目印）、「スペシャル背景」（グローバル版の目印）、「スタンプラリー」「現地開催／現地で参加」「全世界イベント／世界規模のイベント」。C層（単独では判定に使わない語）：「サファリ」単独（道具名「GOサファリボール」などと紛らわしい）、「ツアー」「フェスト」「ワイルド」「グローバル」単独
+- 実地開催は複数都市がありえる（例：ワイルドエリアの仙台・東北とメキシコシティ、GO Tourの台南とロサンゼルス）。同じブランド・同名でも開催地（都市）が違えば別のイベントとして扱い、重複として統合しない
+- タブ冒頭の説明文は、このページに何が集まるかが分かる概要だけの短い文とし、抽出条件の詳細は書かない
+- フィルターボタンはブランド名では分けず（GOフェスト、GOツアーなどは時期が重ならないため）、イベントの中身で分ける。ボタンは「すべて／現地開催／グローバル／チケット／色違い／初登場／ボーナス／レイド／マックスバトル／マイ予定」とし、保存済みイベントのタイトル・本文を照合して絞り込む。他のタブのカテゴリボタン（コミュニティデイ、レイド、スポットライトアワーなど通常イベント用）はこのタブでは使わない
+- 各イベントのカードから、そのイベント専用のスペース（旅程・期限・準備の管理用）の作成リクエストを登録できるようにする（仕組みは【専用スペース】の章のとおり）
+
+【地域限定】
+- 各国の公式ニュースと地域の公式Xアカウントも毎朝・手動の更新でチェックし、地域限定イベントも取り込む。情報源は二段構えとし、普段は各国の公式Xだけを見て、地域限定の内容があるときだけ公式ニュースを確認する。全地域の週1回巡回も行う。地域の公式ニュースサイトは pokemongo.com の言語別ニュース（https://pokemongo.com/&lt;言語コード&gt;/news の形式。例：スペイン語 https://pokemongo.com/es/news、ポルトガル語（ブラジル） https://pokemongo.com/pt-br/news、韓国語 https://pokemongo.com/ko/news、フランス語 https://pokemongo.com/fr/news、繁体字中国語 https://pokemongo.com/zh-hant/news）を使う
+- イベントに地域フィールドを持たせ、地域限定イベントには黄色のバッジ「地域限定：○○」を表示する。時刻は現地時間のまま表示する
+- 同名・同日程でも地域が違えば統合しない
+- 「地域限定」タブを作り、地域ごとにグループ化して地域ごとの件数を表示し、検索・カテゴリ絞り込みを付け、終了したイベントは分けて表示する
+- 「地域限定」タブの各イベントカードからも、そのイベント専用のスペースの作成リクエストを登録できるようにする（仕組みは【専用スペース】の章のとおり）
+
+【GOパス】
+- GOパス専用タブを作り、開催中・開催予定のパスの期間、主なリワード、ボーナス、ポイントの貯め方、無料版とデラックス版の違いを表示する
+- 各パスにリワード受け取り期限（リワード受取期限）を専用項目として持たせる。期限は公式情報に明記されている場合のみ取り込み、パス終了日で代用しない。期限が分からないパスは期限不明であることを明示する
+- リワード受け取り期限があるパスは、その期限を過ぎるまで終了扱いにしない。パス期間が終了したら期間のプログレスバーは消えて「終了」と表示し、代わりにリワード受け取り期限までのバーを表示する。カレンダーのGOパス終了バッジにもリワード受け取り期限を加える
+- 自分のランクとフリー／デラックスを記録でき、トップ画面とウィジェットに終了／期限までの残り日数と進捗を表示する
+- リマインダーはトップ画面とウィジェットに表示し、毎朝のチェックでチャットにも届ける。発火日は、リワード受け取り期限があるパスはその期限基準、期限が不明なパスはパス終了日基準とし、期限／終了当日まで表示する
+- リマインダーの「何日前から知らせるか」は全GOパス共通の1つの設定とし、当日／1日前／2日前／3日前／5日前／7日前から選べるようにする（未設定時の既定は1日前）。設定を変更できる場所はGOパスタブ見出し直下の「リマインダー設定（全GOパス共通）」パネルの1箇所だけとし、各パスのパネルと詳細シートでは選択欄を出さず「全体設定：○日前から（GOパスタブで変更できます）」と現在値だけを表示する。カレンダーにパスの終了日の目印を付ける
+- パネルのカウントダウンは「ラベル＋残り日数」の大きな1行で表示する。開始前は「開始まで あとN日」、開催中は「終了まで あとN日」とし、開始前のパスに「終了まで」とは表示しない。リワード受け取り期限があるパスは「リワード受け取り期限まで あとN日」も大きく表示し、その下に期限の日付を添える
+- 最終日の文言は全画面（パネル、カード、開催中タブ、トップ画面、ウィジェット、カレンダーの注記）で「今日が最終日」に統一し、受け取り期限が当日の場合は「リワード受け取り期限は今日が最終日」とする。最終日だけ、濃い赤（#c62828）の塗りつぶし＋白文字のバッジで強く表示する。強い色は最終日のみに使う
+
+【告知】
+- Xの公式アカウント @PokemonGOAppJP のイベント告知と、公式サポート @EXPSupportJP の告知（日程変更・訂正・不具合・障害）を取り込む「告知」タブを作る。あわせて英語公式 @PokemonGOApp（全投稿）と @ScopelyExplore（#PokemonGO のタグが付いた投稿のみ）もチェック対象に加える
+- 告知はアカウントで絞り込め、種別・投稿日時・Xの投稿リンク・未確認件数を表示し、「確認済みにする」で消せるようにする。未確認をすべてまとめて確認済みにできる「すべて確認済みにする」ボタンも付ける
+- 日程変更など重要なサポート告知はトップ画面のバナーとウィジェットにも表示し、関係するイベントの詳細にも告知を表示する
+- 告知で判明した日程訂正は、メモで済ませずイベント行の日時自体に反映する。以後の自動更新でも、サポート告知の訂正が古いスケジュール情報より優先されるようにする
+- 告知の取り込みは毎朝の自動更新と手動更新に含める
+
+【公式情報のみ】
+- 情報源は公式Webサイト（pokemongo.com の公式ニュース等）と公式Xのみとし、非公式の攻略サイトは使わない
+- イベント情報の抽出方式：公開ページを機械的に解析するのではなく、公式Webサイト・公式Xの公開ページから抜粋テキストを用意し、AI（言語モデル）に抜粋を読ませて、開始・終了日時、カテゴリ、内容説明、ボーナス、登場ポケモン、出典リンクを構造化データとして抽出させる。イベント概要が薄くならないよう、抜粋の量と推論の制限時間には十分な余裕を持たせる（抜粋は公式情報源から十分な件数・各1,000字程度、制限時間は120秒から段階的に下げるリトライ方式）
+- イベントの日程などの情報は公式情報源（公式ニュース、公式X、公式サポート）を正とする。公式に載っていない情報は推測で補わず、無いものとして扱う。公式サポートの訂正は引き続きイベント行に適用する
+
+【矛盾チェック】
+- 英語版公式ニュース https://pokemongo.com/en/news もチェックし、日本語の公式告知と照合する
+- 矛盾チェックは毎朝・手動の更新処理には含めない。矛盾チェックタブのボタンからの手動実行と、更新開始時間の1時間30分後に行う単独自動実行でのみ実行する
+- 照合は日英間だけでなく、日本国内の情報源同士（公式ニュース／公式X／公式サポート）でも行う。記録には「日英／国内」の区別と、食い違った情報源の名前を明示する
+- 日時・対象ポケモン・ボーナス・チケット条件など、情報源の間で食い違う点を「矛盾チェック」タブに記録し、どの情報源が何と言ったか、どちらが正しかったか分かる形にする
+- 未解決の矛盾はトップのバナー、イベントカード、詳細、ウィジェットにも表示する。自分で見つけた矛盾の手動記録もできるようにする
+- 矛盾チェックタブ冒頭の説明文は、このページに何が集まるかが分かる概要だけの短い文とし、照合条件の詳細は書かない。空状態の文も同様とする
+
+【AI質問】
+- 「AI質問」タブを作る。見出しは「AIに保存データについて質問」とし、質問入力欄には案内文「保存済みのイベント・告知から答えます」を添える
+- 保存済みのイベント・告知・矛盾チェック・参加チェック・メモ・GOパスのランクだけを根拠に自然言語の質問へ日本語で答え、Web検索はしない。保存データに答えがない場合はその旨を明示し、回答には出典レコードへのリンクを含める
+- 回答ができたら、回答が見える位置まで自動でスクロールする
+
+【音声入力】
+- 検索ボックスの全箇所（開催中リスト、開催予定、大型イベント、地域限定の各検索欄）とAI質問タブの質問入力欄の右端にマイクボタンを付ける。ブラウザの音声認識（Web Speech API）を使い、認識言語は日本語とする。タップすると認識が始まり、話した内容がその場で入力欄に入って、そのまま絞り込み（AI質問では入力）がかかる
+- 音声認識に対応していない環境ではマイクボタン自体を表示しない（押せないボタンは置かない）。認識中はボタンが赤く変わる。マイク許可が拒否された場合は、入力欄の下などに短い案内文を出す
+- この音声入力の仕様は、後述の専用スペースの検索ボックスとAI質問タブの入力欄にも同じように適用する
+
+【デザイン】
+- デザインは、まず frontend-design スキルの公開ページ https://github.com/anthropics/skills/tree/main/skills/frontend-design を開き、その中の SKILL.md を読んでから、その手順と指針に沿って設計・実装する。スキル名だけを手がかりにせず、必ず上記URLの内容を確認すること。あわせて次の具体的な方向も必ず守る（URLの内容を確認できなかった場合でもこの方向で再現できるようにするための指定）：「トレーナーのフィールドノート」をテーマに、淡いアクアの地図のような地色、深いティールの文字色、ポケボールレッドとシグナルイエローの差し色を使う。見出しと数字には Zen Maru Gothic、本文には Zen Kaku Gothic New を使う。CSSで描くポケボールの印、大きな日付数字、黄色のアクティブタブのピル、罫線入りの見出し、大きめのカードタイトルにティールの太字の日付行、といった要素で統一する
+
+【専用スペース（大型イベントごとのテンプレート）】
+- 新しい大型の実地開催イベント（GO Fest、GO Tour、Safari系など）の公式発表を検知したら、専用スペースの作成を一度だけ提案する。提案は朝のブリーフィングで行う。朝のブリーフィングとは、毎朝スペースの自動更新が終わった後に、その日開始・終了するイベント、GOパスの期限、重要な告知、未処理の専用スペース作成リクエストの有無といった要点をまとめてチャットに届けるものである。作成は「Pokemon GO イベント管理」の大型イベントタブと地域限定タブからも開始できる：各イベントカードに専用スペースの作成リクエストを登録／取り消しできるボタンを置き、作成後はそのカードに「専用スペース作成済み」と表示する。スペース自身は別のスペースを作れないため、ボタンは作成リクエストの登録までを行い、実際の作成はそのリクエストを受け取ったMuseが行う。Museは朝のブリーフィングの確認時に未処理の作成リクエストがないかも確認し、登録があれば作成に取りかかる
+- 専用スペースのテンプレート（2026-12-01.6）：土台は「Pokemon GO イベント管理」の画面構成と操作感（カレンダー、参加チェック、メモ、期限リマインダー）を引き継ぎ、旅行支援を加えたものとする。タブ構成は「概要／旅程／期限リスト／準備リスト／連携と許可・解除のリクエスト／AI質問」の順とし、タブは一画面に収める。デザインも「トレーナーのフィールドノート」のテーマで統一する
+- 概要タブ：そのイベントの公式情報（日程、開催地、チケット、内容、ボーナスなど）をまとめる。情報源は公式ニュースサイトだけでなく、イベントの公式特設サイトも網羅する
+- 特設サイトの扱い：特設サイトのURLは固定ではないため、公式ニュース記事と公式X投稿の中のリンクをたどって発見する。公式情報源からたどり着けた場合のみ公式の特設サイトとして採用し、検索で見つけただけのサイトは公式リンクで確認できるまで公式として扱わない。発見した特設サイトのURLはスペース内に保存し、イベント終了まで毎回の更新で再確認する。利用者がURLを手動で登録することもできるようにする
+- 旅程タブ：日程表（旅程）、交通手段と宿泊の記録を管理する
+- 期限リストタブ：チケット販売・支払い・予約などの期限を一覧で管理し、近づいたら知らせる
+- 準備リストタブ：準備項目をチェックできるリストとする。初期項目（チケット購入、イベント参加登録、現地の通信手段（eSIM等）の手配、両替・決済手段の確認、移動計画など）はあくまで初期値で、利用者が項目を任意に追加・削除できるようにする。初期項目も含めて自由に増減でき、チェック状態は保存される
+- 「連携と許可・解除のリクエスト」タブ：初期状態では個人のメールやカレンダーに接続しない。連携先は選択式で、選択肢の名称は固定して変えない。メールは「連携しない」「Gmail」「Outlook（Microsoft）」「iCloudメール（Apple）」「Yahoo!メール」、スケジュールは「連携しない」「Googleカレンダー」「Outlookカレンダー（Microsoft）」「iCloudカレンダー（Apple）」「Yahoo!カレンダー」。初期値はどちらも「連携しない」で、別々に選べる。サービスを選んだだけでは連携は始まらず、接続が必要な場面では目的ごとに許可を求める。許可がなければ手入力で旅程を運用できる。許可・見送りの確定は resolvePermissionRequest という確定アクションで行い、申請中のリクエストを「許可済み」または「見送り」に記録する。連携中の各サービスには「連携の解除をリクエストする」ボタンも置き、連携の解除のリクエストも同じタブから出せるようにする。連携の解除は即時ではなく、チャットで利用者が承認して初めてそのサービスを「連携しない」に戻す
+- AI質問タブ：見出しや構成は「Pokemon GO イベント管理」のAI質問と同じ考え方とする。質問入力欄は送信ボタン付きのものを1つだけ置く（入力欄を2つにしない）。イベントと旅程の両方について、スペースの保存データだけを根拠に日本語で答え、Web検索はしない。保存データに答えがない場合はその旨を明示し、回答には出典レコードへのリンクを含める。入力欄には【音声入力】のマイクボタンも付ける
+- 役割分担：参加チェックは「Pokemon GO イベント管理」側に残し、旅行に関する情報の正は専用スペース側とする。イベント終了後は、専用スペースをアーカイブするかどうかを利用者に尋ねる
+
+【ウィジェット】
+- ウィジェット対応にし、今日のイベント件数、次の参加予定、GOパスの終了／リワード受け取り期限までの日数とリマインダー、重要な告知、次に始まるイベントと開始までの日数を表示する
+- アイコンはカレンダー
+- このスペースのバージョンは 12.0.81 です。</pre>
+</div>
+
+<section class="source">
+<h2>ソースコード置き場</h2>
+<p>このスペースのソースコード（保存データは含みません）は、GitHubリポジトリに置いてあります。</p>
+<a class="repo" href="https://github.com/RacerAngler/pogo-schedule" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+github.com/RacerAngler/pogo-schedule
+</a>
+</section>
+
+<footer>プロンプトの内容は「Pokemon GO イベント管理」スペースの現在の仕様に合わせたものです。<div class="version-line">バージョン 12.0.81</div></footer>
+</main>
+
+<script>
+(function () {
+var btn = document.getElementById('copyBtn');
+var label = document.getElementById('copyBtnLabel');
+var status = document.getElementById('copyStatus');
+var pre = document.getElementById('promptText');
+var timer = null;
+
+function showStatus(msg) {
+status.textContent = msg;
+status.classList.add('show');
+if (timer) clearTimeout(timer);
+timer = setTimeout(function () { status.classList.remove('show');}, 4000);
+}
+
+function fallbackCopy(text) {
+var ta = document.createElement('textarea');
+ta.value = text;
+ta.setAttribute('readonly', '');
+ta.style.position = 'fixed';
+ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.select();
+ta.setSelectionRange(0, ta.value.length);
+var ok = false;
+try { ok = document.execCommand('copy');} catch (e) { ok = false;}
+document.body.removeChild(ta);
+return ok;
+}
+
+btn.addEventListener('click', function () {
+var text = pre.textContent;
+function done(ok) {
+if (ok) {
+label.textContent = 'コピーしました';
+showStatus('プロンプト全文をコピーしました。Museに貼ってください。');
+setTimeout(function () { label.textContent = 'プロンプトをコピー';}, 3000);
+} else {
+showStatus('自動コピーできませんでした。プロンプトの文章を長押し（または選択）してコピーしてください。');
+}
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () { done(true);}, function () { done(fallbackCopy(text));});
+} else {
+done(fallbackCopy(text));
+}
+});
+})();
+</script>
+</body>
+</html>

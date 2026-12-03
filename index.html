@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>prompt-library</title>
+<style>
+:root {
+--bg: #f7f5f0;
+--surface: #ffffff;
+--surface-2: #efede6;
+--ink: #1d2129;
+--ink-soft: #4a4f5a;
+--line: #d9d5c9;
+--accent: #0e6e5c;
+--accent-ink: #ffffff;
+--accent-soft: #e2f0ec;
+--shadow: 0 1px 2px rgba(29, 33, 41,.06), 0 8px 24px rgba(29, 33, 41,.06);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #14161a;
+--surface: #1e2126;
+--surface-2: #262a30;
+--ink: #eceef1;
+--ink-soft: #a9b0ba;
+--line: #343943;
+--accent: #3ec9a7;
+--accent-ink: #0c1f1a;
+--accent-soft: #1d2f2a;
+--shadow: 0 1px 2px rgba(0, 0, 0,.4), 0 8px 24px rgba(0, 0, 0,.35);
+}
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", system-ui, sans-serif;
+line-height: 1.75;
+font-size: 16px;
+}
+a { color: var(--accent); }
+.wrap {
+max-width: 760px;
+margin: 0 auto;
+padding: 40px 20px 64px;
+}
+h1 {
+font-size: 1.75rem;
+line-height: 1.4;
+margin: 0 0 12px;
+letter-spacing: .01em;
+}
+.lead {
+color: var(--ink-soft);
+margin: 0 0 32px;
+font-size: 1.02rem;
+}
+h2 {
+font-size: 1.15rem;
+margin: 40px 0 14px;
+padding-bottom: 6px;
+border-bottom: 2px solid var(--line);
+}
+.card {
+display: block;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 12px;
+box-shadow: var(--shadow);
+padding: 18px 20px;
+text-decoration: none;
+color: var(--ink);
+}
+.card:hover { border-color: var(--accent); }
+.card .name {
+font-size: 1.1rem;
+font-weight: 700;
+margin: 0 0 6px;
+}
+.card .desc {
+color: var(--ink-soft);
+font-size: .95rem;
+margin: 0 0 10px;
+}
+.card .meta {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: .85rem;
+color: var(--ink-soft);
+}
+.card .open { color: var(--accent); font-weight: 600; }
+.empty {
+border: 1px dashed var(--line);
+border-radius: 12px;
+padding: 14px 20px;
+color: var(--ink-soft);
+font-size: .95rem;
+}
+footer {
+margin-top: 56px;
+padding-top: 16px;
+border-top: 1px solid var(--line);
+color: var(--ink-soft);
+font-size: .85rem;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>prompt-library</h1>
+<p class="lead">Museで使えるプロンプトとスキルを公開する場所です。各ページの本文をコピーして、自分のMuseに渡して使います。</p>
+
+<h2>プロンプト</h2>
+<a class="card" href="prompts/pokemon-go-event/">
+<p class="name">Pokemon GO Event Prompt</p>
+<p class="desc">Pokémon GOのイベント管理スペースを作るための共有プロンプト。カレンダー、参加チェック、GOパスの期限リマインダーなどを含むスペースを、自分のMuseに再現できます。</p>
+<p class="meta"><span>バージョン 12.0.81</span><span class="open">ページを開く →</span></p>
+</a>
+
+<h2>スキル</h2>
+<div class="empty">まだ公開しているスキルはありません</div>
+
+<footer>GitHub Pages で公開しています。</footer>
+</div>
+</body>
+</html>
